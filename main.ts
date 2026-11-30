@@ -550,17 +550,15 @@ function phase1(twist, flip, slice, depth, maxDepth1, totalMax, lastFace) {
   return 0;
 }
 
-// Solve one cube. Tries total lengths 18, 19, 20, 21, 22 with a fixed
-// node budget each; the fallback runs to 24 moves with a larger budget so a
-// cube is always answered.
+// Solve one cube. Try total lengths 17 through 22 with a fixed node budget
+// for each, then fall back to a 24-move search with a larger budget.
 export function solveOne(cube, budgets) {
   startCube = cube;
   const twist = twistOf(cube.co);
   const flip = flipOf(cube.eo);
   const slice = sliceOf(cube.ep);
-  // Total 17 is skipped: no practice cube reaches a solution there within
-  // a useful node budget, and the attempt costs a million nodes each.
-  const totals = [18, 19, 20, 21, 22];
+  // The search accepts solutions shorter than the total limit.
+  const totals = [17, 18, 19, 20, 21, 22];
   for (let ti = 0; ti < totals.length; ti++) {
     const total = totals[ti];
     nodes = 0;
@@ -583,12 +581,11 @@ export function solveOne(cube, budgets) {
 const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-// Node budgets per total length, tuned on the practice set (see README).
-// Total 17 is not tried: no practice cube reaches a solution there within a
-// useful node budget. The fallback covers cubes whose two-phase length
-// exceeds 22; its budget is kept small so one hard cube cannot eat the
-// whole 60-second wall.
+// Each total-length attempt shares one node budget across both search phases.
+// The 1.4M-node budget for total 17 is enough for i001's 16-move solution.
+// The 24-move fallback also has a fixed budget to bound work on hard cubes.
 const BUDGETS = {
+  17: 1400000,
   18: 2000000, 19: 3000000,
   20: 4000000, 21: 4000000, 22: 6000000,
   fallback: 8000000,
